@@ -115,9 +115,48 @@ install_greetd_config() {
         return 0
     fi
     sudo install -Dm644 "$DOTFILES_DIR/config/greetd/config.toml" /etc/greetd/config.toml
+    # Keep boot messages off the greeter's tty
+    sudo install -Dm644 "$DOTFILES_DIR/config/greetd/greetd.service.d/tty.conf" \
+        /etc/systemd/system/greetd.service.d/tty.conf
+    sudo systemctl daemon-reload
     # Enable only: starting it now would take over tty1 under the running session.
     sudo systemctl enable greetd.service
     log_success "greetd enabled (active after reboot)"
+}
+
+# Merge config/kernel/cmdline-extra into /etc/kernel/cmdline (needs sudo).
+# GRUB chainloads UKIs, and each UKI embeds /etc/kernel/cmdline at build time.
+# /etc/default/grub has no effect here. Rebuild UKIs only when the file changed.
+install_kernel_cmdline() {
+    local target="/etc/kernel/cmdline"
+    local current wanted param
+
+    if [[ ! -f "$target" ]]; then
+        log_warning "$target not found (no UKI setup?), skipping kernel cmdline"
+        return 0
+    fi
+
+    current=$(<"$target")
+    wanted="$current"
+    while read -r param; do
+        # Whole-param match: padding with spaces stops "quiet" matching "rd.quiet".
+        # Append, not replace: with a duplicate key the kernel uses the last value.
+        if [[ " $wanted " != *" $param "* ]]; then
+            wanted+=" $param"
+        fi
+    done < <(grep -vE '^\s*(#|$)' "$DOTFILES_DIR/config/kernel/cmdline-extra")
+
+    if [[ "$wanted" == "$current" ]]; then
+        log_info "Kernel cmdline already up to date"
+        return 0
+    fi
+
+    # Backup first: a broken cmdline makes every UKI unbootable.
+    mkdir -p "$BACKUP_DIR"
+    cp "$target" "$BACKUP_DIR/kernel-cmdline"
+    printf '%s\n' "$wanted" | sudo tee "$target" >/dev/null
+    sudo mkinitcpio -P
+    log_success "Kernel cmdline updated, UKIs rebuilt (active after reboot)"
 }
 
 # Make the user manager start after, and stop before, /mnt/data (needs sudo).
@@ -216,6 +255,9 @@ main() {
 
     # Login screen on tty1 (system-wide, needs sudo)
     install_greetd_config
+
+    # Quiet boot so messages do not print over the greeter (rebuilds UKIs)
+    install_kernel_cmdline
 
     # Wi-Fi power save off (system-wide, needs sudo)
     install_wifi_powersave_config
