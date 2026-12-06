@@ -185,6 +185,29 @@ install_wifi_powersave_config() {
     log_success "Wi-Fi power save disabled"
 }
 
+# Unlock KWallet at greetd login with the login password (needs sudo).
+# Copied, not symlinked: PAM runs as root before $HOME is used.
+install_kwallet_pam() {
+    local source="$DOTFILES_DIR/config/pam.d/greetd"
+    local target="/etc/pam.d/greetd"
+
+    if [[ ! -f /usr/lib/security/pam_kwallet5.so ]]; then
+        log_warning "kwallet-pam not installed, skipping KWallet auto unlock"
+        return 0
+    fi
+
+    if [[ -f "$target" ]] && ! cmp -s "$source" "$target"; then
+        mkdir -p "$BACKUP_DIR"
+        log_warning "Backing up existing $target to $BACKUP_DIR"
+        sudo cp "$target" "$BACKUP_DIR/pam-greetd"
+    fi
+    sudo install -Dm644 "$source" "$target"
+
+    # pam_kwallet5 opens the wallet named kdewallet, so make that the default.
+    kwriteconfig6 --file kwalletrc --group Wallet --key "Default Wallet" kdewallet
+    log_success "KWallet auto unlock installed: $target"
+}
+
 # GTK on Wayland reads gsettings (dconf), not settings.ini, so set both.
 # Theme needs AUR tokyonight-gtk-theme-git; icons and cursor are in packages.txt.
 apply_theme() {
@@ -261,6 +284,9 @@ main() {
 
     # Wi-Fi power save off (system-wide, needs sudo)
     install_wifi_powersave_config
+
+    # KWallet unlock at login (system-wide PAM, needs sudo)
+    install_kwallet_pam
 
     create_symlink "$DOTFILES_DIR/config/jellyfin/jellyfin.container" \
     "$HOME/.config/containers/systemd/jellyfin.container"

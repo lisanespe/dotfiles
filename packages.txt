@@ -38,6 +38,7 @@ pavucontrol                  # volume on-click
 # Input and SSH
 keyd                         # side keyboard remap (config/keyd)
 ksshaskpass
+kwallet-pam                  # unlock KWallet at greetd login (config/pam.d/greetd)
 openssh
 
 # Media stack and services
