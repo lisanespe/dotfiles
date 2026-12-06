@@ -1,0 +1,10 @@
+# Kernel parameters added to /etc/kernel/cmdline by scripts/setup.sh.
+# Only machine-independent params here: root=PARTUUID=... stays per machine.
+# One param per line. Lines starting with # are ignored.
+
+# Hide kernel and systemd boot messages so they do not print over tuigreet on tty1.
+quiet
+loglevel=3
+# Still show failed and slow units.
+systemd.show_status=auto
+rd.udev.log_level=3

@@ -107,6 +107,58 @@ install_keyd_config() {
     log_success "keyd config installed: $target"
 }
 
+# Install greetd + tuigreet login screen config (system-wide, needs sudo).
+# Copied, not symlinked: the greeter user cannot read $HOME.
+install_greetd_config() {
+    if ! command -v greetd >/dev/null 2>&1; then
+        log_warning "greetd not installed, skipping login screen config"
+        return 0
+    fi
+    sudo install -Dm644 "$DOTFILES_DIR/config/greetd/config.toml" /etc/greetd/config.toml
+    # Keep boot messages off the greeter's tty
+    sudo install -Dm644 "$DOTFILES_DIR/config/greetd/greetd.service.d/tty.conf" \
+        /etc/systemd/system/greetd.service.d/tty.conf
+    sudo systemctl daemon-reload
+    # Enable only: starting it now would take over tty1 under the running session.
+    sudo systemctl enable greetd.service
+    log_success "greetd enabled (active after reboot)"
+}
+
+# Merge config/kernel/cmdline-extra into /etc/kernel/cmdline (needs sudo).
+# GRUB chainloads UKIs, and each UKI embeds /etc/kernel/cmdline at build time.
+# /etc/default/grub has no effect here. Rebuild UKIs only when the file changed.
+install_kernel_cmdline() {
+    local target="/etc/kernel/cmdline"
+    local current wanted param
+
+    if [[ ! -f "$target" ]]; then
+        log_warning "$target not found (no UKI setup?), skipping kernel cmdline"
+        return 0
+    fi
+
+    current=$(<"$target")
+    wanted="$current"
+    while read -r param; do
+        # Whole-param match: padding with spaces stops "quiet" matching "rd.quiet".
+        # Append, not replace: with a duplicate key the kernel uses the last value.
+        if [[ " $wanted " != *" $param "* ]]; then
+            wanted+=" $param"
+        fi
+    done < <(grep -vE '^\s*(#|$)' "$DOTFILES_DIR/config/kernel/cmdline-extra")
+
+    if [[ "$wanted" == "$current" ]]; then
+        log_info "Kernel cmdline already up to date"
+        return 0
+    fi
+
+    # Backup first: a broken cmdline makes every UKI unbootable.
+    mkdir -p "$BACKUP_DIR"
+    cp "$target" "$BACKUP_DIR/kernel-cmdline"
+    printf '%s\n' "$wanted" | sudo tee "$target" >/dev/null
+    sudo mkinitcpio -P
+    log_success "Kernel cmdline updated, UKIs rebuilt (active after reboot)"
+}
+
 # Make the user manager start after, and stop before, /mnt/data (needs sudo).
 # Installed for the current UID only, not every user@.service.
 install_user_mount_order() {
@@ -131,6 +183,29 @@ install_wifi_powersave_config() {
     # Reload, not restart: applies on next connection activation without dropping Wi-Fi.
     sudo nmcli general reload conf
     log_success "Wi-Fi power save disabled"
+}
+
+# Unlock KWallet at greetd login with the login password (needs sudo).
+# Copied, not symlinked: PAM runs as root before $HOME is used.
+install_kwallet_pam() {
+    local source="$DOTFILES_DIR/config/pam.d/greetd"
+    local target="/etc/pam.d/greetd"
+
+    if [[ ! -f /usr/lib/security/pam_kwallet5.so ]]; then
+        log_warning "kwallet-pam not installed, skipping KWallet auto unlock"
+        return 0
+    fi
+
+    if [[ -f "$target" ]] && ! cmp -s "$source" "$target"; then
+        mkdir -p "$BACKUP_DIR"
+        log_warning "Backing up existing $target to $BACKUP_DIR"
+        sudo cp "$target" "$BACKUP_DIR/pam-greetd"
+    fi
+    sudo install -Dm644 "$source" "$target"
+
+    # pam_kwallet5 opens the wallet named kdewallet, so make that the default.
+    kwriteconfig6 --file kwalletrc --group Wallet --key "Default Wallet" kdewallet
+    log_success "KWallet auto unlock installed: $target"
 }
 
 # GTK on Wayland reads gsettings (dconf), not settings.ini, so set both.
@@ -201,8 +276,17 @@ main() {
     # Side keyboard remap (system-wide, needs sudo)
     install_keyd_config
 
+    # Login screen on tty1 (system-wide, needs sudo)
+    install_greetd_config
+
+    # Quiet boot so messages do not print over the greeter (rebuilds UKIs)
+    install_kernel_cmdline
+
     # Wi-Fi power save off (system-wide, needs sudo)
     install_wifi_powersave_config
+
+    # KWallet unlock at login (system-wide PAM, needs sudo)
+    install_kwallet_pam
 
     create_symlink "$DOTFILES_DIR/config/jellyfin/jellyfin.container" \
     "$HOME/.config/containers/systemd/jellyfin.container"

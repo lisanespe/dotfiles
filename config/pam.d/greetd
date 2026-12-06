@@ -1,0 +1,12 @@
+#%PAM-1.0
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+# Hand the login password to KWallet so the wallet unlocks at login.
+# Wallet password must match login password, or unlock fails silently.
+auth       optional     pam_kwallet5.so
+account    include      system-local-login
+session    include      system-local-login
+# auto_start: launch ksecretd. force_run: run outside a Plasma session (Hyprland).
+session    optional     pam_kwallet5.so auto_start force_run

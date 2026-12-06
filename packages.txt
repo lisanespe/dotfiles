@@ -38,6 +38,7 @@ pavucontrol                  # volume on-click
 # Input and SSH
 keyd                         # side keyboard remap (config/keyd)
 ksshaskpass
+kwallet-pam                  # unlock KWallet at greetd login (config/pam.d/greetd)
 openssh
 
 # Media stack and services
@@ -54,3 +55,5 @@ bat
 zoxide 
 fzf
 ntfsprogs-plus               # ntfsck /dev/sda2 to repair /mnt/data (ntfs3 refuses dirty volumes); conflicts with ntfs-3g/ntfsprogs
+greetd
+greetd-tuigreet              # login screen on tty1, config in config/greetd
