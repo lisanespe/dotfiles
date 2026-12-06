@@ -32,6 +32,9 @@ local menu        = "wofi --show drun"
 -- Replaces the old `exec-once =` lines.
 
 hl.on("hyprland.start", function()
+    -- Pass the login password pam_kwallet5 saved at greetd login to ksecretd,
+    -- so the wallet opens without a prompt. Plasma runs this itself; Hyprland must.
+    hl.exec_cmd("/usr/lib/pam_kwallet_init")
     hl.exec_cmd("waybar")
     hl.exec_cmd("hypridle")   -- idle lock / screen off (config/hypr/hypridle.conf)
     -- Clipboard history: store every text / image copy in cliphist
