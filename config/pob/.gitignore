@@ -1,0 +1,13 @@
+# Python bytecode from running server.py / account.py locally
+__pycache__/
+*.pyc
+
+# Design-tool scratch (screenshots, before/after captures, logs)
+.hallmark/
+
+# Game assets are never committed: they belong to Grinding Gear Games / the font's
+# author and are pulled into ~/.local/share/pob (extract_ui_art.sh) or the container
+# (Containerfile) instead. Guard against copies landing here by accident.
+ui-art/
+*.dds
+Fontin-*.otf
