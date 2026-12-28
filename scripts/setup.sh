@@ -338,11 +338,6 @@ main() {
         create_symlink "$unit" "$HOME/.config/containers/systemd/$(basename "$unit")"
     done
 
-    # Path of Building headless + web UI (http://localhost:8095)
-    for unit in pob.build pob.container; do
-        create_symlink "$DOTFILES_DIR/config/pob/$unit" "$HOME/.config/containers/systemd/$unit"
-    done
-
     # User services
     create_symlink "$DOTFILES_DIR/config/systemd/user/qbittorrent-nox.service" \
     "$HOME/.config/systemd/user/qbittorrent-nox.service"
