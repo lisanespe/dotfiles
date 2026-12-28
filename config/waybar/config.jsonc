@@ -162,12 +162,12 @@
     },
 
     "custom/gpu-usage": {
-        // Same 70 / 90 load thresholds as cpu and memory "states"
-        "exec": "u=$(cat /sys/class/drm/card1/device/gpu_busy_percent); cls=\"\"; [ \"$u\" -ge 70 ] && cls=\"warning\"; [ \"$u\" -ge 90 ] && cls=\"critical\"; printf '{\"text\":\"%s\",\"class\":\"%s\"}\\n' \"$u\" \"$cls\"",
+        // Script shows "?" when busy is high but board power is low (stuck counter)
+        "exec": "~/.local/bin/waybar-gpu-usage",
         "return-type": "json",
         "format": "󰢮 {}%",
         "interval": 2,
-        "tooltip": false
+        "tooltip": true
     },
 
     "custom/gpu-temp": {
