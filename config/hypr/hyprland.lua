@@ -228,6 +228,12 @@ hl.config({
         -- brightness flicker on VA panels when framerate drops low.
         vrr = 2,
 
+        -- When a window under a fullscreen one asks for focus, keep focus on
+        -- the fullscreen window. Default 2 drops it out of fullscreen: PoE2
+        -- (DX12 via vkd3d-proton) then resizes to 2552x1406 and deadlocks in
+        -- Present. 1 = new window takes over fullscreen.
+        on_focus_under_fullscreen = 0,
+
         -- If hyprlock crashes, the session stays locked (red screen). This
         -- lets a new hyprlock take over: from a TTY (Ctrl+Alt+F3) run
         --   hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'
@@ -419,6 +425,15 @@ hl.window_rule({
     match        = { class = "^steam_app_[0-9]+$" },
     immediate    = true,
     idle_inhibit = "fullscreen",
+})
+
+-- Path of Exile 2 has no launcher, so forcing fullscreen is safe here. Its
+-- own "fullscreen" lands as a tiled window under Xwayland, and any later
+-- resize (smart gaps 2560x1407 <-> 2552x1406) deadlocks its DX12 Present.
+hl.window_rule({
+    name       = "poe2-fullscreen",
+    match      = { class = "^steam_app_2694490$" },
+    fullscreen = true,
 })
 
 hl.window_rule({
