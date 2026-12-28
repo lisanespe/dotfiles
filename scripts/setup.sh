@@ -185,6 +185,21 @@ install_wifi_powersave_config() {
     log_success "Wi-Fi power save disabled"
 }
 
+# pam_faillock limits for hyprlock, sudo and login (needs sudo).
+# Copied, not symlinked: PAM reads it as root.
+install_faillock_conf() {
+    local source="$DOTFILES_DIR/config/security/faillock.conf"
+    local target="/etc/security/faillock.conf"
+
+    if [[ -f "$target" ]] && ! cmp -s "$source" "$target"; then
+        mkdir -p "$BACKUP_DIR"
+        log_warning "Backing up existing $target to $BACKUP_DIR"
+        sudo cp "$target" "$BACKUP_DIR/faillock.conf"
+    fi
+    sudo install -Dm644 "$source" "$target"
+    log_success "faillock config installed: $target"
+}
+
 # Unlock KWallet at greetd login with the login password (needs sudo).
 # Copied, not symlinked: PAM runs as root before $HOME is used.
 install_kwallet_pam() {
@@ -305,6 +320,9 @@ main() {
 
     # KWallet unlock at login (system-wide PAM, needs sudo)
     install_kwallet_pam
+
+    # Failed-password lockout (hyprlock, sudo, login)
+    install_faillock_conf
 
     # GameMode CPU governor switch (polkit allows only the gamemode group)
     setup_gamemode_group
