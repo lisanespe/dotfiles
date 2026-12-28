@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path of Building, headless</title>
+<meta name="description" content="Local Path of Building for PoE2: import a build, compare its skills, read its gear and passive tree.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/alegreya-sans-sc-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/cinzel-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./game.css">
+</head>
+<body>
+<button id="panelShow" class="icon" type="button" aria-controls="panel" aria-expanded="false" aria-label="Show panel" title="Show panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5"/><path d="M6.5 3v12M10.5 7l2 2-2 2"/></svg></button>
+<aside id="panel" class="frame">
+  <div class="brand-row">
+    <p class="brand">Path of Building<span>Headless · Path of Exile 2</span></p>
+    <button id="panelHide" class="icon" type="button" aria-controls="panel" aria-expanded="true" aria-label="Hide panel" title="Hide panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="14.5" height="12.5"/><path d="M6.5 3v12M12.5 7l-2 2 2 2"/></svg></button>
+  </div>
+  <section class="account" aria-label="PoE account">
+    <h2 class="title">Account</h2>
+    <div id="acct" class="status">Checking…</div>
+    <div class="row">
+      <button id="login" type="button">Connect PoE account</button>
+      <button id="chars" type="button" hidden>Characters</button>
+      <button id="logout" type="button" class="btn-close" hidden aria-label="Disconnect PoE account" title="Disconnect PoE account"><span>Disconnect</span></button>
+    </div>
+    <ul id="charList" class="chars"></ul>
+  </section>
+  <section>
+    <h2 class="title">Saved builds</h2>
+    <ul id="builds" class="builds"></ul>
+  </section>
+  <form id="import">
+    <h2 class="title">Import</h2>
+    <div class="field">
+      <label for="name">Build name, optional</label>
+      <input id="name" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="code">PoB code, pobb.in or pastebin link</label>
+      <textarea id="code" placeholder="https://pobb.in/…" required spellcheck="false"></textarea>
+    </div>
+    <button id="importBtn" class="primary">Import</button>
+  </form>
+  <div id="status" class="status" role="status" aria-live="polite">Connecting…</div>
+</aside>
+<main id="view"><div class="empty-state">Import a build or pick one on the left.</div></main>
+<script src="./tree.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

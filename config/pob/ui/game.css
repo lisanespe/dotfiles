@@ -1,0 +1,570 @@
+/* Game-styled theme: dark stone panels, bronze trim, gold titles, PoE text colours.
+ * Fonts bundled for offline use, both SIL Open Font License 1.1:
+ * Cinzel (Natanael Gama) for titles, Alegreya Sans SC (Huerta Tipográfica) for text. */
+/* Fontin SmallCaps: the game's own typeface, served by the local server (see Containerfile). */
+@font-face { font-family: "Fontin SmallCaps"; src: url("/api/fonts/Fontin-SmallCaps.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "Fontin"; src: url("/api/fonts/Fontin-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fontin"; src: url("/api/fonts/Fontin-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Fontin"; src: url("/api/fonts/Fontin-Italic.otf") format("opentype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("./fonts/cinzel-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Alegreya Sans SC"; src: url("./fonts/alegreya-sans-sc-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Alegreya Sans SC"; src: url("./fonts/alegreya-sans-sc-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  /* Game font first; the bundled open fonts take over if Fontin could not be fetched. */
+  --font-title: "Fontin SmallCaps", "Cinzel", Georgia, serif;
+  --font-text: "Fontin SmallCaps", "Alegreya Sans SC", "Trebuchet MS", sans-serif;
+  /* Stone and bronze */
+  --void: #040302; --stone: #0e0b08; --stone-2: #16120d; --stone-3: #1f1912; --stone-hi: #2a2218;
+  --bronze: #4d3e2b; --bronze-2: #6e5838; --gold: #c8a55a; --gold-hi: #e8cd8a; --title: #e2c27b;
+  /* Game text colours */
+  --text: #c8c8c8; --text-2: #a59d8f; --dim: #7d7568; --dim-2: #575045;
+  --normal: #c8c8c8; --magic: #8888ff; --rare: #ffff77; --unique: #af6025; --gem: #1ba29b; --currency: #aa9e82;
+  --mod: #8888ff; --fractured: #a29162; --crafted: #b4b4ff; --enchant: #b8daf2; --corrupted: #d20000; --desecrated: #b886e0;
+  --fire: #d6573a; --cold: #5ba6dd; --lightning: #e8d24a; --chaos: #c060e0; --life: #c2302a; --mana: #3d6bd9; --es: #a8c8e8;
+  --good: #6fbf4a; --bad: #e04838; --warn: #e0b040;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 400 1rem/1.45 var(--font-text); color: var(--text); -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(120, 90, 50, 0.16), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgba(60, 20, 10, 0.25), transparent 55%),
+    var(--void);
+  display: grid; grid-template-columns: 20rem minmax(0, 1fr); height: 100dvh; overflow: hidden;
+}
+body.panel-off { grid-template-columns: minmax(0, 1fr); }
+body.panel-off aside { display: none; }
+[hidden] { display: none !important; }
+img { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+::selection { background: rgba(200, 165, 90, 0.35); }
+:focus-visible { outline: 1px solid var(--gold-hi); outline-offset: 2px; }
+p { margin: 0; }
+small { display: block; color: var(--dim); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---- Panel frame: stone fill, bronze edge, thin gold inner line ---- */
+.frame {
+  background: linear-gradient(180deg, var(--stone-2), var(--stone) 70%);
+  border: 1px solid var(--bronze);
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, inset 0 0 0 2px rgba(200, 165, 90, 0.14), 0 6px 24px rgba(0, 0, 0, 0.6);
+  position: relative;
+}
+/* Small corner studs, like the panel rivets in game */
+.frame::before, .frame::after {
+  content: ""; position: absolute; width: 7px; height: 7px; transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--gold-hi), var(--bronze-2)); box-shadow: 0 0 0 1px #000; top: -4px; pointer-events: none;
+}
+.frame::before { left: -4px; } .frame::after { right: -4px; }
+
+/* Section titles: gold small caps between fading rules */
+h1, h2, h3 { margin: 0; font-family: var(--font-title); font-weight: 600; color: var(--title); letter-spacing: 0.06em; }
+h2.title, h3.title {
+  display: flex; align-items: center; gap: 0.8rem; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.14em;
+  text-shadow: 0 0 12px rgba(226, 194, 123, 0.25); margin: 0 0 0.75rem;
+}
+h2.title::before, h2.title::after, h3.title::before, h3.title::after {
+  content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--bronze-2) 40%, var(--gold) 100%);
+}
+h2.title::after, h3.title::after { background: linear-gradient(270deg, transparent, var(--bronze-2) 40%, var(--gold) 100%); }
+h3.title { font-size: 0.8rem; }
+.note { color: var(--dim); font-size: 0.9rem; margin-bottom: 0.6rem; text-align: center; }
+
+/* ---- Controls ---- */
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 34px; padding: 0 1rem;
+  background: linear-gradient(180deg, #2b2319, #15110c); color: #dcc79c; border: 1px solid var(--bronze-2);
+  box-shadow: inset 0 1px 0 rgba(232, 205, 138, 0.12), 0 0 0 1px #000; border-radius: 1px;
+  font-weight: 500; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer;
+  transition: border-color 120ms var(--ease), color 120ms var(--ease), box-shadow 120ms var(--ease);
+}
+@media (hover: hover) { button:hover { border-color: var(--gold); color: var(--gold-hi); box-shadow: inset 0 1px 0 rgba(232, 205, 138, 0.2), 0 0 0 1px #000, 0 0 10px rgba(200, 165, 90, 0.25); } }
+button:active { background: linear-gradient(180deg, #15110c, #2b2319); }
+button:disabled { opacity: 0.5; cursor: progress; }
+.primary { background: linear-gradient(180deg, #6b3a1a, #3a1c0c); border-color: #a0703a; color: #f3dca8; }
+@media (hover: hover) { .primary:hover { border-color: var(--gold-hi); } }
+input, textarea, select {
+  width: 100%; min-height: 36px; padding: 0.4rem 0.6rem; background: #080605; color: var(--text);
+  border: 1px solid var(--bronze); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8); border-radius: 1px;
+}
+textarea { height: 5.5rem; resize: vertical; font: 0.75rem/1.4 ui-monospace, monospace; }
+select { cursor: pointer; }
+label, .label { font-size: 0.85rem; color: var(--text-2); }
+
+/* ---- Side panel ---- */
+aside { margin: 0.75rem 0 0.75rem 0.75rem; padding: 1.1rem 1rem; display: flex; flex-direction: column; gap: 1.1rem; overflow-y: auto; min-height: 0; }
+.brand-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.brand { font-family: var(--font-title); color: var(--title); font-size: 1.05rem; letter-spacing: 0.08em; line-height: 1.2; }
+.brand span { display: block; font-family: var(--font-text); color: var(--dim); font-size: 0.8rem; letter-spacing: 0.1em; }
+button.icon { width: 34px; padding: 0; }
+button.icon svg { width: 16px; height: 16px; }
+#panelShow { position: fixed; top: 1rem; left: 1rem; z-index: 20; }
+body:not(.panel-off) #panelShow { display: none; }
+form { display: flex; flex-direction: column; gap: 0.6rem; }
+.field { display: flex; flex-direction: column; gap: 0.2rem; }
+.status { font-size: 0.85rem; color: var(--dim); min-height: 1.3em; text-align: center; }
+.status.err { color: var(--bad); }
+.account { display: flex; flex-direction: column; gap: 0.5rem; }
+.account .row { display: flex; gap: 0.4rem; } .account .row button { flex: 1; }
+ul.chars, ul.builds { list-style: none; margin: 0; padding: 0; }
+ul.chars { max-height: 40vh; overflow: auto; }
+ul.chars li { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid var(--stone-3); }
+ul.chars li div { flex: 1; min-width: 0; }
+ul.chars button { min-height: 28px; padding: 0 0.6rem; font-size: 0.85rem; }
+ul.builds li {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.7rem; cursor: pointer; border: 1px solid transparent;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.02), transparent); margin-bottom: 3px;
+}
+@media (hover: hover) { ul.builds li:hover { border-color: var(--bronze); } }
+ul.builds li.active { border-color: var(--gold); background: linear-gradient(90deg, rgba(200, 165, 90, 0.14), transparent); color: var(--gold-hi); }
+
+/* ---- Main ---- */
+main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 0.75rem 1rem 0.75rem 1.25rem; overflow: hidden; }
+body.panel-off main { padding-left: 3.5rem; }
+.empty-state { margin: 25vh auto 0; color: var(--dim); font-family: var(--font-title); letter-spacing: 0.1em; }
+
+/* Character plate: name in gold, class line under it, ornaments to the sides */
+header { flex: none; display: flex; align-items: center; gap: 1rem 1.5rem; flex-wrap: wrap; padding: 0.4rem 0 0.8rem; }
+.plate { text-align: center; padding: 0.2rem 2.2rem; position: relative; }
+.plate::before, .plate::after { content: "◆"; position: absolute; top: 50%; transform: translateY(-50%); color: var(--bronze-2); font-size: 0.7rem; }
+.plate::before { left: 0.6rem; } .plate::after { right: 0.6rem; }
+.plate h1 { font-size: 1.7rem; font-weight: 700; text-shadow: 0 0 18px rgba(226, 194, 123, 0.3), 0 2px 0 #000; line-height: 1.1; }
+.plate p { color: var(--text-2); letter-spacing: 0.08em; }
+.main-pick { display: flex; flex-direction: column; gap: 0.15rem; min-width: 14rem; }
+header .actions { margin-left: auto; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+/* Tabs: carved buttons along the top of the content panel */
+.tabs { flex: none; display: flex; gap: 2px; padding: 0 0.5rem; overflow-x: auto; }
+.tabs [role="tab"] {
+  min-height: 36px; padding: 0 1.2rem; border-bottom: 0; border-radius: 3px 3px 0 0; color: var(--text-2);
+  background: linear-gradient(180deg, #1d1711, #0d0a07); font-family: var(--font-title); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.tabs [role="tab"][aria-selected="true"] { color: var(--title); border-color: var(--gold); background: linear-gradient(180deg, #34291b, var(--stone-2)); box-shadow: inset 0 1px 0 rgba(232, 205, 138, 0.3); position: relative; z-index: 1; }
+.tabs small { display: inline; color: var(--dim); font-family: var(--font-text); letter-spacing: 0; margin-left: 0.25rem; }
+.panel { flex: 1; min-height: 0; overflow: auto; padding: 1.1rem 1.2rem 1.4rem; margin-top: -1px; }
+.panel::before, .panel::after { display: none; }
+
+/* ---- Overview: globes, resistances, character sheet ---- */
+.overview { display: grid; grid-template-columns: minmax(16rem, 28rem) minmax(0, 1fr); gap: 1.2rem 2rem; align-content: start; }
+@media (max-width: 70rem) { .overview { grid-template-columns: minmax(0, 1fr); } }
+.vitals { display: flex; flex-direction: column; gap: 1rem; }
+.globes { display: flex; justify-content: space-around; gap: 1rem; }
+.globe { width: 7.4rem; text-align: center; }
+.orb {
+  width: 7.4rem; aspect-ratio: 1; border-radius: 50%; position: relative; display: grid; place-items: center;
+  border: 3px solid #2a2016; box-shadow: 0 0 0 1px var(--bronze-2), 0 0 0 4px #0b0806, 0 0 0 5px var(--bronze), inset 0 -10px 24px rgba(0, 0, 0, 0.7), inset 0 8px 18px rgba(255, 255, 255, 0.18);
+}
+.orb.life { background: radial-gradient(circle at 35% 30%, #ff7060, var(--life) 40%, #4a0a08 85%); }
+.orb.mana { background: radial-gradient(circle at 35% 30%, #8fb2ff, var(--mana) 40%, #0c1a4a 85%); }
+.orb.es::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 3px solid rgba(168, 200, 232, 0.85); box-shadow: 0 0 12px rgba(168, 200, 232, 0.6); }
+.orb b { font-size: 1.5rem; font-weight: 500; color: #fff; text-shadow: 0 2px 3px #000, 0 0 8px #000; line-height: 1; }
+.orb b small { color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 2px #000; font-size: 0.8rem; }
+.globe > span { display: block; margin-top: 0.6rem; color: var(--text-2); font-size: 0.85rem; letter-spacing: 0.06em; }
+.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+.figure { padding: 0.45rem 0.7rem; background: linear-gradient(180deg, var(--stone-3), var(--stone)); border: 1px solid var(--bronze); }
+.figure b { display: block; font-size: 1.35rem; font-weight: 500; color: #fff; line-height: 1.1; }
+.figure span { font-size: 0.8rem; color: var(--dim); }
+.figure.dps { grid-column: 1 / -1; text-align: center; border-color: var(--bronze-2); }
+.figure.dps b { color: var(--gold-hi); font-size: 1.9rem; text-shadow: 0 0 14px rgba(232, 205, 138, 0.35); }
+.resists { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.res { text-align: center; padding: 0.4rem 0.2rem; border: 1px solid var(--bronze); background: var(--stone); }
+.res i { display: block; width: 1.1rem; height: 1.1rem; margin: 0 auto 0.2rem; transform: rotate(45deg); border: 1px solid #000; }
+.res.fire i { background: var(--fire); } .res.cold i { background: var(--cold); } .res.lightning i { background: var(--lightning); } .res.chaos i { background: var(--chaos); }
+.res b { display: block; font-size: 1.15rem; font-weight: 500; }
+.res span { font-size: 0.75rem; color: var(--dim); }
+.tone-bad { color: var(--bad); } .tone-warn { color: var(--warn); } .tone-ok { color: var(--good); }
+.sheet .stats-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.5rem; }
+.sheet .stats-head h2 { flex: 1; margin: 0; }
+.stats-filter { max-width: 14rem; min-height: 30px; font-size: 0.85rem; }
+.stats { columns: 2 14rem; column-gap: 2rem; }
+.stats .row { display: flex; justify-content: space-between; gap: 1rem; padding: 2px 0.3rem; break-inside: avoid; font-size: 0.95rem; }
+.stats .row:nth-child(odd) { background: rgba(255, 255, 255, 0.022); }
+.stats .row span:first-child { color: var(--text-2); }
+.stats .row span:last-child { color: #fff; font-variant-numeric: tabular-nums; }
+.stats .sub { justify-content: center; color: var(--title); font-family: var(--font-title); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 0.7rem; background: none !important; break-after: avoid; }
+
+/* ---- Skills ---- */
+.skills-tab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem 2rem; align-items: start; }
+/* Wide screens: table and gem rows side by side in a fixed 3 : 2 share, so both grow
+   and shrink together with the window. */
+@media (min-width: 110rem) { .skills-tab { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.groups { display: flex; flex-direction: column; gap: 4px; }
+.group {
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.1rem 0.7rem; align-items: center; padding: 0.4rem 0.6rem;
+  background: linear-gradient(90deg, var(--stone-3), var(--stone)); border: 1px solid #2b2218;
+}
+.group.pick { cursor: pointer; }
+@media (hover: hover) { .group.pick:not(.main):hover { border-color: var(--bronze-2); } }
+.group.main { border-color: var(--gold); box-shadow: 0 0 12px rgba(200, 165, 90, 0.18), inset 0 0 0 1px rgba(200, 165, 90, 0.2); }
+.group.off { opacity: 0.45; }
+.socket { grid-row: 1 / span 2; width: 3rem; height: 3rem; position: relative; display: grid; place-items: center; }
+.socket::after { content: ""; position: absolute; inset: 0; background: url("/api/pob-assets/skillpanelskilliconframe.png") center / contain no-repeat; pointer-events: none; }
+.socket img { width: 2.3rem; height: 2.3rem; object-fit: contain; }
+.socket .blank { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a6a68, #0e2120); }
+.gl { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; color: #fff; }
+.gl span { color: var(--gem); font-weight: 500; }
+.group.main .gl span { color: var(--gold-hi); }
+.gl small { display: inline; } .gl b { margin-left: auto; font-weight: 400; color: var(--text-2); font-size: 0.85rem; }
+.gems { display: flex; flex-wrap: wrap; gap: 3px; }
+.gem { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0 0.45rem 0 0.15rem; border: 1px solid #23403e; background: #0b1514; font-size: 0.82rem; color: #9fd8d3; border-radius: 10px; }
+.gem img { width: 16px; height: 16px; }
+.gem b { font-weight: 400; color: var(--dim); }
+.gem.off { opacity: 0.45; text-decoration: line-through; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th { text-align: right; font-weight: 500; color: var(--title); font-family: var(--font-title); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--bronze-2); white-space: nowrap; }
+td { padding: 0.3rem 0.6rem; text-align: right; white-space: nowrap; border-bottom: 1px solid #1d1711; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th button { all: unset; cursor: pointer; }
+th[aria-sort] button { color: var(--gold-hi); }
+th[aria-sort="descending"] button::after { content: " ▾"; } th[aria-sort="ascending"] button::after { content: " ▴"; }
+table.compare td:first-child { color: var(--gem); position: sticky; left: 0; background: var(--stone); }
+table.compare tr.pick { cursor: pointer; }
+@media (hover: hover) { table.compare tr.pick:hover td { background: var(--stone-3); } }
+table.compare tr.main td { background: rgba(200, 165, 90, 0.1); }
+table.compare tr.main td:first-child { color: var(--gold-hi); }
+table.compare tr.zero td { color: var(--dim-2); }
+table.compare .bar { position: relative; min-width: 9rem; }
+table.compare .bar i { position: absolute; left: 0.6rem; top: 7px; bottom: 7px; background: linear-gradient(90deg, #5a1d10, #a5402a); border: 1px solid #000; }
+table.compare tr.main .bar i { background: linear-gradient(90deg, #6b5020, #d9b56a); }
+table.compare .bar b { position: relative; font-weight: 500; color: #fff; text-shadow: 0 1px 2px #000; }
+.ico { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; margin-right: 0.4rem; object-fit: contain; }
+.skeleton td span { display: block; height: 1em; background: var(--stone-3); }
+.scroll-cue { display: none; }
+
+/* ---- Gear: inventory doll + tooltip ---- */
+.gear-tab { display: grid; grid-template-columns: auto minmax(18rem, 26rem); gap: 1.5rem 2.5rem; align-items: start; justify-content: center; }
+@media (max-width: 70rem) { .gear-tab { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.doll {
+  --cell: 3.15rem;
+  display: grid; grid-template-columns: repeat(10, var(--cell)); grid-template-rows: repeat(9, var(--cell)); gap: 0;
+  padding: 1rem; background: radial-gradient(ellipse at 50% 40%, rgba(90, 70, 40, 0.18), transparent 70%), #070605;
+  border: 1px solid var(--bronze); box-shadow: inset 0 0 30px #000;
+}
+.slot {
+  position: relative; margin: 3px; display: grid; place-items: center; cursor: pointer; overflow: hidden;
+  background: radial-gradient(circle, rgba(40, 32, 22, 0.55), rgba(8, 6, 4, 0.9)); border: 1px solid #3a2f22;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9);
+}
+.slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; filter: drop-shadow(0 2px 3px #000); }
+.slot.empty { cursor: default; }
+.slot.empty::before { content: attr(data-label); color: var(--dim-2); font-size: 0.62rem; letter-spacing: 0; text-align: center; line-height: 1.05; padding: 2px; overflow-wrap: anywhere; }
+.slot.MAGIC { background: radial-gradient(circle, rgba(60, 60, 140, 0.35), rgba(8, 6, 4, 0.92)); }
+.slot.RARE { background: radial-gradient(circle, rgba(120, 120, 40, 0.3), rgba(8, 6, 4, 0.92)); }
+.slot.UNIQUE { background: radial-gradient(circle, rgba(140, 70, 25, 0.38), rgba(8, 6, 4, 0.92)); }
+@media (hover: hover) { .slot:not(.empty):hover { border-color: var(--gold); } }
+.slot[aria-pressed="true"] { border-color: var(--gold-hi); box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 10px rgba(232, 205, 138, 0.4); }
+.slot .nm { position: absolute; inset: auto 2px 2px; font-size: 0.62rem; line-height: 1.05; text-align: center; color: var(--text-2); text-shadow: 0 1px 2px #000; pointer-events: none; }
+.slot:has(img) .nm { display: none; }
+.weapon-sets { grid-column: 1 / -1; grid-row: 9; display: flex; justify-content: center; align-items: end; gap: 0.4rem; }
+.weapon-sets button { min-height: 28px; padding: 0 0.7rem; font-size: 0.8rem; }
+.weapon-sets button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); }
+.tooltip-pane { position: sticky; top: 0; }
+.all-items { grid-column: 1 / -1; width: 100%; }
+.tooltips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.8rem; align-items: start; }
+
+/* Game item tooltip: rarity header art, centred lines, separators */
+.tt { background: rgba(0, 0, 0, 0.92); border: 1px solid #000; text-align: center; font-size: 0.95rem; line-height: 1.35; box-shadow: 0 0 0 1px #2a2218, 0 6px 18px rgba(0, 0, 0, 0.7); min-width: 0; }
+.tt-head { display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; min-height: 34px; }
+.tt-head i { width: 30px; background-size: 100% 100%; } .tt-head i:last-child { width: 30px; }
+.tt-head div { background-size: auto 100%; background-repeat: repeat-x; display: flex; flex-direction: column; justify-content: center; padding: 3px 0; font-size: 1.1rem; line-height: 1.2; }
+.tt.RARE .tt-head, .tt.UNIQUE .tt-head { min-height: 54px; }
+.tt.NORMAL { --rc: var(--normal); --hd: white; } .tt.MAGIC { --rc: var(--magic); --hd: magic; } .tt.RARE { --rc: var(--rare); --hd: rare; } .tt.UNIQUE { --rc: var(--unique); --hd: unique; }
+.tt-head div span { color: var(--rc); text-shadow: 0 1px 2px #000; }
+.tt-body { padding: 0.35rem 0.8rem 0.6rem; }
+.tt-sep { height: 8px; margin: 0.3rem auto; background: center / 100% 100% no-repeat; max-width: 90%; }
+.tt .prop { color: #7f7f7f; } .tt .prop b { color: #fff; font-weight: 400; }
+.tt .prop.cls { color: #7f7f7f; }
+.tt .prop .fire { color: var(--fire); } .tt .prop .cold { color: var(--cold); } .tt .prop .lightning { color: var(--lightning); } .tt .prop .chaos { color: var(--chaos); }
+.tt .req { color: #7f7f7f; } .tt .req b { color: #fff; font-weight: 400; }
+.tt .mod { color: var(--mod); }
+.tt .mod.implicit, .tt .mod.rune { color: var(--mod); }
+.tt .mod.enchant { color: var(--enchant); }
+.tt .mod.fractured { color: var(--fractured); }
+.tt .mod.crafted { color: var(--crafted); }
+.tt .mod.desecrated { color: var(--desecrated); }
+.tt .corrupt { color: var(--corrupted); }
+.tt .slotname { color: var(--dim); font-size: 0.8rem; margin-top: 0.3rem; }
+.tt details { margin-top: 0.4rem; font-size: 0.8rem; color: var(--dim); text-align: left; }
+.tt summary { cursor: pointer; text-align: center; }
+.tt pre { white-space: pre-wrap; font: 0.72rem/1.5 ui-monospace, monospace; color: var(--text-2); }
+.tt.vacant { color: var(--dim); padding: 2rem 1rem; }
+
+/* ---- Passive tree ---- */
+.tree-tab { display: flex; flex-direction: column; gap: 0.8rem; min-height: 100%; }
+.tree-view { position: relative; flex: 1; min-height: 32rem; height: calc(100dvh - 14rem); border: 1px solid var(--bronze); background: #020201; overflow: hidden; touch-action: none; cursor: grab; box-shadow: inset 0 0 40px #000; }
+.tree-view.dragging { cursor: grabbing; }
+.tree-view canvas { display: block; width: 100%; height: 100%; }
+.tree-tools { position: absolute; top: 0.6rem; right: 0.6rem; display: flex; gap: 0.3rem; z-index: 2; flex-wrap: wrap; justify-content: flex-end; }
+.tree-tools button { min-height: 30px; padding: 0 0.7rem; font-size: 0.85rem; background: linear-gradient(180deg, rgba(43, 35, 25, 0.92), rgba(21, 17, 12, 0.92)); }
+.tree-count { position: absolute; top: 0.7rem; left: 0.8rem; z-index: 2; color: var(--text-2); font-size: 0.9rem; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.tree-count b { color: var(--gold-hi); font-weight: 500; font-size: 1.2rem; }
+.tree-view > .status { position: absolute; inset: auto 0 0 0; padding: 0.5rem; }
+/* Passive tooltip: header art by node kind */
+.tree-tip { position: absolute; z-index: 5; max-width: 22rem; pointer-events: none; background: rgba(0, 0, 0, 0.94); border: 1px solid #000; box-shadow: 0 0 0 1px #2a2218, 0 6px 18px #000; text-align: center; font-size: 0.92rem; }
+.tree-tip .tt-head { min-height: 30px; }
+.tree-tip .tt-head div span { color: #e8dcc0; font-size: 1.02rem; }
+.tree-tip.Notable .tt-head div span, .tree-tip.Keystone .tt-head div span { color: var(--title); }
+.tree-tip .tt-body { padding: 0.35rem 0.8rem 0.5rem; }
+.tree-tip .line { color: var(--mod); }
+.tree-tip .state { color: var(--dim); font-size: 0.8rem; margin-top: 0.2rem; }
+.tree-tip .state.on { color: var(--good); }
+.node-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.2rem 1.6rem; }
+.node { display: block; width: 100%; min-height: 0; text-align: left; white-space: normal; padding: 0.35rem 0.6rem; margin-bottom: 3px; background: linear-gradient(90deg, var(--stone-3), var(--stone)); border: 1px solid #2b2218; box-shadow: none; color: var(--text); }
+@media (hover: hover) { .node:hover { border-color: var(--bronze-2); box-shadow: none; } }
+.node .nn { color: #e8dcc0; font-weight: 500; }
+.node.Notable .nn { color: var(--title); } .node.Keystone .nn { color: var(--gold-hi); }
+.node small { display: inline; color: var(--dim); margin-left: 0.3rem; }
+.node ul { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; color: var(--mod); }
+
+body.busy :is(main, aside) :is(button, select, [role="button"]) { cursor: progress; }
+
+/* Narrow screens: one column, page scrolls */
+@media (max-width: 60rem) {
+  body { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 100dvh; overflow: auto; }
+  aside { margin: 0.5rem; overflow: visible; }
+  main { overflow: visible; padding: 0.5rem; }
+  .panel { overflow: visible; }
+  header .actions { margin-left: 0; }
+  .doll { --cell: 2.2rem; padding: 0.5rem; }
+  .tree-view { height: 70vh; min-height: 20rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Header and separator art from PoB's bundled UI pictures */
+.tt.NORMAL .tt-head i:first-child { background-image: url("/api/pob-assets/itemsheaderwhiteleft.png"); } .tt.NORMAL .tt-head div { background-image: url("/api/pob-assets/itemsheaderwhitemiddle.png"); } .tt.NORMAL .tt-head i:last-child { background-image: url("/api/pob-assets/itemsheaderwhiteright.png"); } .tt.NORMAL .tt-sep { background-image: url("/api/pob-assets/itemsseparatorwhite.png"); }
+.tt.MAGIC .tt-head i:first-child { background-image: url("/api/pob-assets/itemsheadermagicleft.png"); } .tt.MAGIC .tt-head div { background-image: url("/api/pob-assets/itemsheadermagicmiddle.png"); } .tt.MAGIC .tt-head i:last-child { background-image: url("/api/pob-assets/itemsheadermagicright.png"); } .tt.MAGIC .tt-sep { background-image: url("/api/pob-assets/itemsseparatormagic.png"); }
+.tt.RARE .tt-head i:first-child { background-image: url("/api/pob-assets/itemsheaderrareleft.png"); } .tt.RARE .tt-head div { background-image: url("/api/pob-assets/itemsheaderraremiddle.png"); } .tt.RARE .tt-head i:last-child { background-image: url("/api/pob-assets/itemsheaderrareright.png"); } .tt.RARE .tt-sep { background-image: url("/api/pob-assets/itemsseparatorrare.png"); }
+.tt.UNIQUE .tt-head i:first-child { background-image: url("/api/pob-assets/itemsheaderuniqueleft.png"); } .tt.UNIQUE .tt-head div { background-image: url("/api/pob-assets/itemsheaderuniquemiddle.png"); } .tt.UNIQUE .tt-head i:last-child { background-image: url("/api/pob-assets/itemsheaderuniqueright.png"); } .tt.UNIQUE .tt-sep { background-image: url("/api/pob-assets/itemsseparatorunique.png"); }
+.tree-tip.Normal .tt-head i:first-child { background-image: url("/api/pob-assets/normalpassiveheaderleft.png"); } .tree-tip.Normal .tt-head div { background-image: url("/api/pob-assets/normalpassiveheadermiddle.png"); } .tree-tip.Normal .tt-head i:last-child { background-image: url("/api/pob-assets/normalpassiveheaderright.png"); }
+.tree-tip.Notable .tt-head i:first-child { background-image: url("/api/pob-assets/notablepassiveheaderleft.png"); } .tree-tip.Notable .tt-head div { background-image: url("/api/pob-assets/notablepassiveheadermiddle.png"); } .tree-tip.Notable .tt-head i:last-child { background-image: url("/api/pob-assets/notablepassiveheaderright.png"); }
+.tree-tip.Keystone .tt-head i:first-child { background-image: url("/api/pob-assets/keystonepassiveheaderleft.png"); } .tree-tip.Keystone .tt-head div { background-image: url("/api/pob-assets/keystonepassiveheadermiddle.png"); } .tree-tip.Keystone .tt-head i:last-child { background-image: url("/api/pob-assets/keystonepassiveheaderright.png"); }
+.tree-tip.Socket .tt-head i:first-child { background-image: url("/api/pob-assets/jewelpassiveheaderleft.png"); } .tree-tip.Socket .tt-head div { background-image: url("/api/pob-assets/jewelpassiveheadermiddle.png"); } .tree-tip.Socket .tt-head i:last-child { background-image: url("/api/pob-assets/jewelpassiveheaderright.png"); }
+.tree-tip.Ascendancy .tt-head i:first-child { background-image: url("/api/pob-assets/ascendancypassiveheaderleft.png"); } .tree-tip.Ascendancy .tt-head div { background-image: url("/api/pob-assets/ascendancypassiveheadermiddle.png"); } .tree-tip.Ascendancy .tt-head i:last-child { background-image: url("/api/pob-assets/ascendancypassiveheaderright.png"); }
+.slot.ghost img { opacity: 0.22; filter: grayscale(1); }
+.slot.ghost::before { content: none; }
+
+/* ==== Game textures (body.game-art): PoE2's own UI art, pulled from the local
+   install by extract_ui_art.sh. Everything above stays as the fallback. ==== */
+body.game-art {
+  --A: "/api/ui-art/";
+  background: url("/api/ui-art/background1.png") 0 0 / 186px repeat, var(--void);
+}
+/* Ornate 9-piece panel frame, textures drawn at half size (they are 4K art). */
+body.game-art .frame {
+  border: 0; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.75);
+  background:
+    url("/api/ui-art/ornatetopleft.png") left top / 42px 42px no-repeat,
+    url("/api/ui-art/ornatetopright.png") right top / 42px 42px no-repeat,
+    url("/api/ui-art/ornatebottomleft.png") left bottom / 42px 42px no-repeat,
+    url("/api/ui-art/ornatebottomright.png") right bottom / 42px 42px no-repeat,
+    url("/api/ui-art/ornatetop.png") 42px top / 56px 16px repeat-x,
+    url("/api/ui-art/ornatebottom.png") 42px bottom / 56px 16px repeat-x,
+    url("/api/ui-art/ornateleft.png") left 42px / 16px 56px repeat-y,
+    url("/api/ui-art/ornateright.png") right 42px / 16px 56px repeat-y,
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.6)),
+    url("/api/ui-art/background1.png") 0 0 / 186px repeat;
+}
+body.game-art .frame::before, body.game-art .frame::after { display: none; }
+body.game-art aside { padding: 1.4rem 1.3rem; }
+body.game-art .panel { padding: 1.4rem 1.6rem 1.6rem; }
+
+/* Carved buttons: left cap, stretched middle, right cap. */
+body.game-art button {
+  border: 0; box-shadow: none; border-radius: 0; min-height: 36px; padding: 0 1.3rem; color: #d9c69e; text-shadow: 0 1px 2px #000;
+  background:
+    url("/api/ui-art/buttongenericnormalleft.png") left center / auto 100% no-repeat,
+    url("/api/ui-art/buttongenericnormalright.png") right center / auto 100% no-repeat,
+    url("/api/ui-art/buttongenericnormalmiddle.png") center / 130% 100% no-repeat;
+}
+@media (hover: hover) {
+  body.game-art button:hover {
+    color: var(--gold-hi); box-shadow: none;
+    background:
+      url("/api/ui-art/buttongenerichoverleft.png") left center / auto 100% no-repeat,
+      url("/api/ui-art/buttongenerichoverright.png") right center / auto 100% no-repeat,
+      url("/api/ui-art/buttongenerichovermiddle.png") center / 130% 100% no-repeat;
+  }
+}
+body.game-art button:active {
+  background:
+    url("/api/ui-art/buttongenericpressedleft.png") left center / auto 100% no-repeat,
+    url("/api/ui-art/buttongenericpressedright.png") right center / auto 100% no-repeat,
+    url("/api/ui-art/buttongenericpressedmiddle.png") center / 130% 100% no-repeat;
+}
+body.game-art .primary {
+  color: #ffe6b0;
+  background:
+    url("/api/ui-art/buttonorangenormalleft.png") left center / auto 100% no-repeat,
+    url("/api/ui-art/buttonorangenormalright.png") right center / auto 100% no-repeat,
+    url("/api/ui-art/buttonorangenormalmiddle.png") center / 130% 100% no-repeat;
+}
+@media (hover: hover) {
+  body.game-art .primary:hover {
+    background:
+      url("/api/ui-art/buttonorangehoverleft.png") left center / auto 100% no-repeat,
+      url("/api/ui-art/buttonorangehoverright.png") right center / auto 100% no-repeat,
+      url("/api/ui-art/buttonorangehovermiddle.png") center / 130% 100% no-repeat;
+  }
+}
+/* Buttons that are not plain text buttons keep their own look. */
+body.game-art :is(.node, th button, .tree-tools button.icon) { background: none; }
+body.game-art .node { background: linear-gradient(90deg, rgba(31, 25, 18, 0.85), rgba(14, 11, 8, 0.6)); border: 1px solid #2b2218; padding: 0.35rem 0.6rem; }
+body.game-art .tree-tools button { min-height: 32px; padding: 0 1rem; }
+body.game-art button.icon { width: 38px; padding: 0; color: var(--gold-hi); }
+
+/* Tabs: the inventory screen's stone tabs. */
+body.game-art .tabs { gap: 0; }
+body.game-art .tabs [role="tab"] {
+  min-height: 40px; padding: 0 1.6rem; color: var(--text-2);
+  background: url("/api/ui-art/tabinventoryinactive.png") center / 100% 100% no-repeat;
+}
+@media (hover: hover) { body.game-art .tabs [role="tab"]:hover { background-image: url("/api/ui-art/tabinventoryinactivehover.png"); } }
+body.game-art .tabs [role="tab"][aria-selected="true"] { color: var(--title); background-image: url("/api/ui-art/tabinventoryactive.png"); }
+
+/* Character name on the window title ornament. */
+body.game-art .plate { padding: 0 1rem; }
+body.game-art .plate h1 { padding: 0.75rem 4.2rem 0.55rem; background: url("/api/ui-art/windowtitlebarcenterpiece.png") center / 100% 100% no-repeat; }
+body.game-art .plate p { margin-top: 0.15rem; }
+body.game-art .plate::before, body.game-art .plate::after { content: none; }
+
+/* Inventory on the game's equipment picture. */
+.doll.art { display: block; padding: 0; width: 38rem; max-width: 100%; border: 0; box-shadow: none; background: none; }
+.doll-art { position: relative; aspect-ratio: 980 / 764; background: url("/api/ui-art/inventorypanelupperbackground.png") center / 100% 100% no-repeat; }
+.belt-art { position: relative; aspect-ratio: 980 / 200; background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.6)), url("/api/ui-art/background1.png") 0 0 / 186px repeat; border: 1px solid #2a2016; border-top: 0; }
+.belt-art .aslot[aria-label^="Flask 2"] { background: url("/api/ui-art/inventorypanelpotionmanaright.png") center / 100% 100% no-repeat; }
+.belt-art .aslot[aria-label^="Flask 1"] { background: url("/api/ui-art/inventorypanelpotionlifeleft.png") center / 100% 100% no-repeat; }
+.belt-art .aslot[aria-label^="Charm"] { background: url("/api/ui-art/inventorysquare.png") center / 100% 100% no-repeat; }
+.aslot { position: absolute; display: grid; place-items: center; cursor: pointer; transition: box-shadow 120ms var(--ease); }
+.aslot img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 3px 4px #000); }
+.aslot.MAGIC { box-shadow: inset 0 0 22px rgba(90, 90, 200, 0.35); }
+.aslot.RARE { box-shadow: inset 0 0 22px rgba(200, 200, 80, 0.25); }
+.aslot.UNIQUE { box-shadow: inset 0 0 22px rgba(175, 96, 37, 0.45); }
+@media (hover: hover) { .aslot:not(.empty):hover { box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 26px rgba(232, 205, 138, 0.3); } }
+.aslot[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--gold-hi), inset 0 0 30px rgba(232, 205, 138, 0.35); }
+.aslot.empty { cursor: default; }
+.aslot.ghost img { opacity: 0.25; filter: grayscale(1); }
+.aslot .nm { font-size: 0.7rem; text-align: center; color: var(--text-2); padding: 4px; }
+.doll.art .weapon-sets { display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.6rem; }
+.doll.art .weapon-sets button { min-height: 0; padding: 0; width: 56px; height: 48px; background: none; }
+.ws { display: block; width: 56px; height: 48px; background: center / contain no-repeat; }
+.ws1 { background-image: url("/api/ui-art/inventorypanelweaponswap1inactive.png"); }
+.ws2 { background-image: url("/api/ui-art/inventorypanelweaponswap2inactive.png"); }
+[aria-pressed="true"] > .ws1 { background-image: url("/api/ui-art/inventorypanelweaponswap1active.png"); }
+[aria-pressed="true"] > .ws2 { background-image: url("/api/ui-art/inventorypanelweaponswap2active.png"); }
+.belt-art .aslot.empty[aria-label^="Charm"] { box-shadow: inset 0 0 0 1px #4a3c2a, inset 0 0 12px #000; }
+
+/* Portraits: round medallions like the game's character select */
+.portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; border: 2px solid var(--bronze-2); box-shadow: 0 0 0 2px #000, 0 0 0 3px var(--gold), 0 4px 14px rgba(0, 0, 0, 0.8); }
+.mini { width: 34px; height: 34px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 30%; border: 1px solid var(--bronze-2); box-shadow: 0 0 0 1px #000; }
+ul.builds li span { min-width: 0; }
+/* Charm slots the belt does not give */
+.aslot.locked { cursor: default; background: url("/api/ui-art/inventorypanelcharmblocker.png") center / 100% 100% no-repeat !important; }
+
+/* Skill rows on the game's skill-panel strip */
+.skillrow { margin-bottom: 0.35rem; }
+.skillrow.pick { cursor: pointer; }
+.skillrow.off { opacity: 0.45; }
+.strip { position: relative; aspect-ratio: 848 / 88; background: url("/api/ui-art/skillpanelcollapsegem.png") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 6px #000); }
+@media (hover: hover) { .skillrow.pick:not(.main):hover .strip { filter: drop-shadow(0 0 6px rgba(232, 205, 138, 0.45)); } }
+.skillrow.main .strip { filter: drop-shadow(0 0 8px rgba(232, 205, 138, 0.55)); }
+.strip > span { position: absolute; display: grid; place-items: center; }
+.strip img { width: 100%; height: 100%; object-fit: contain; }
+.sr-item img { padding: 8%; filter: drop-shadow(0 2px 3px #000); }
+.sr-active { background: url("/api/ui-art/skillpanelsocketactivecollapsewhite.png") center / 100% 100% no-repeat; }
+.sr-active.gold { background-image: url("/api/ui-art/skillpanelsocketactivecollapsegold.png"); }
+.sr-active img { width: 70%; height: 70%; border-radius: 50%; }
+.sr-support { background: center / 100% 100% no-repeat; }
+.sr-support img { width: 66%; height: 66%; border-radius: 50%; }
+.sr-support.red { background-image: url("/api/ui-art/skillpanelsocketsupportred.png"); }
+.sr-support.green { background-image: url("/api/ui-art/skillpanelsocketsupportgreen.png"); }
+.sr-support.blue { background-image: url("/api/ui-art/skillpanelsocketsupportblue.png"); }
+.sr-support.white { background-image: url("/api/ui-art/skillpanelsocketsupportwhite.png"); }
+.sr-support.off img { opacity: 0.35; filter: grayscale(1); }
+.sr-name { flex-direction: column; align-content: center; justify-items: start !important; padding: 0 4%; line-height: 1.1; overflow: hidden; }
+.sr-name b { font-weight: 400; color: #dfe9e8; letter-spacing: 0; font-size: clamp(0.66rem, 1.05vw, 0.95rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.skillrow.main .sr-name b { color: var(--gold-hi); }
+.sr-name small { font-size: 0.72rem; }
+.sr-supports { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; padding: 0.15rem 0 0.2rem 17%; font-size: 0.82rem; }
+.sr-supports b { font-weight: 400; color: var(--dim); }
+.sr-supports .red { color: #e07a6a; } .sr-supports .green { color: #8fd07a; } .sr-supports .blue { color: #8fa8ff; } .sr-supports .white { color: #d8d8d8; }
+.sr-supports .off { opacity: 0.45; text-decoration: line-through; }
+.strip > span { overflow: hidden; }
+.strip > span > img { position: absolute; inset: 0; margin: auto; }
+.sr-item > img { width: 84%; height: 84%; padding: 0; }
+/* Gem rows are sized so the whole list fits the screen height: each strip is 848 x 88
+   (height = width / 9.64); --n rows, --k of them with a support-name line under them. */
+.groups:has(.skillrow) {
+  width: 100%; margin-inline: auto;
+  max-width: max(24rem, calc((100dvh - 16rem - var(--n) * 0.6rem - var(--k) * 2rem) / var(--n) * 9.64));
+}
+
+/* Round close button (game's buttonclose*): Delete and Disconnect. Its label stays for
+   screen readers and for the plain look when the textures are missing. */
+body.game-art .btn-close {
+  flex: none; width: 36px; min-height: 36px; height: 36px; padding: 0; border-radius: 50%;
+  background: url("/api/ui-art/buttonclosenormal.png") center / 100% 100% no-repeat;
+}
+@media (hover: hover) { body.game-art .btn-close:hover { background: url("/api/ui-art/buttonclosehover.png") center / 100% 100% no-repeat; filter: drop-shadow(0 0 6px rgba(255, 120, 40, 0.5)); } }
+body.game-art .btn-close:active { background: url("/api/ui-art/buttonclosedown.png") center / 100% 100% no-repeat; }
+body.game-art .btn-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.game-art .account .row .btn-close { flex: none; }
+body.game-art header .actions { align-items: center; }
+
+/* Scrollbars (Chromium): the game's carved track, ornate thumb and arrow caps.
+   The textures carry a soft glow margin, so they are drawn wider than the bar and clipped. */
+body.game-art ::-webkit-scrollbar { width: 16px; height: 16px; }
+body.game-art ::-webkit-scrollbar-track { background: url("/api/ui-art/scrollbartrack.png") center top / 38px auto repeat-y, #050403; }
+body.game-art ::-webkit-scrollbar-thumb {
+  min-height: 48px; border-radius: 0;
+  background:
+    url("/api/ui-art/scrollbarthumbtop.png") center top / 38px auto no-repeat,
+    url("/api/ui-art/scrollbarthumbbottom.png") center bottom / 38px auto no-repeat,
+    url("/api/ui-art/scrollbarthumbmiddle.png") center / 38px 300% no-repeat;
+}
+body.game-art ::-webkit-scrollbar-thumb:hover { filter: brightness(1.3); }
+body.game-art ::-webkit-scrollbar-button:vertical:single-button { height: 16px; }
+body.game-art ::-webkit-scrollbar-button:vertical:start:decrement { background: url("/api/ui-art/scrollbarup.png") center / 38px auto no-repeat, #050403; }
+body.game-art ::-webkit-scrollbar-button:vertical:end:increment { background: url("/api/ui-art/scrollbardown.png") center / 38px auto no-repeat, #050403; }
+body.game-art ::-webkit-scrollbar-corner { background: #050403; }
+/* Firefox has no scrollbar textures: gold thumb on a dark track. (Setting this in Chromium
+   would switch off the textured bars above, hence the Firefox-only guard.) */
+@supports (-moz-appearance: none) { body.game-art * { scrollbar-color: #8a6d3b #070605; scrollbar-width: thin; } }
+
+/* Loading screen as the empty state: the painting with the message on its loading bar */
+.loading-screen { position: relative; margin: auto; flex: none; aspect-ratio: 16 / 9; width: min(100%, calc((100dvh - 3rem) * 16 / 9)); background: center / 100% 100% no-repeat #000; display: flex; align-items: flex-end; justify-content: center; border: 1px solid #000; box-shadow: inset 0 0 60px #000; }
+.loading-screen p { margin-bottom: 7.4%; color: #e6d5b0; font-family: var(--font-title); font-size: clamp(0.9rem, 1.4vw, 1.3rem); letter-spacing: 0.12em; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
+/* DPS rank medallions in the skill comparison */
+table.compare img.rank { display: inline-block; width: 22px; height: 22px; vertical-align: -6px; margin-right: 0.35rem; }
+table.compare span.rank { display: inline-block; width: 22px; margin-right: 0.35rem; }
+
+/* HUD globes from the game's layers */
+.globes.art { gap: 0.5rem; justify-content: center; }
+.gart { position: relative; width: 50%; max-width: 17rem; }
+.gart img { width: 100%; height: auto; filter: drop-shadow(0 6px 10px #000); }
+.gart b { position: absolute; transform: translate(-50%, -50%); text-align: center; font-size: clamp(1rem, 1.7vw, 1.5rem); font-weight: 500; color: #fff; text-shadow: 0 2px 3px #000, 0 0 8px #000; line-height: 1; }
+.gart b small { color: #dfeaf5; font-size: 0.6em; text-shadow: 0 1px 2px #000; }
+.gart > span { display: block; text-align: center; margin-top: 0.1rem; color: var(--text-2); font-size: 0.85rem; letter-spacing: 0.06em; }
+/* Energy shield: a pale shimmer over the life globe, as in game */
+.es-veil { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(170, 210, 255, 0.05) 45%, rgba(170, 210, 255, 0.32) 78%, rgba(220, 240, 255, 0.55) 96%); box-shadow: 0 0 14px rgba(170, 210, 255, 0.35); mix-blend-mode: screen; }
+/* Text on the skill strip scales with the strip itself, not the window. */
+.strip { container-type: inline-size; }
+.sr-name b { font-size: clamp(0.58rem, 1.75cqw, 1.05rem) !important; letter-spacing: 0.02em; }
+.sr-name small { font-size: clamp(0.6rem, 1.5cqw, 0.85rem); }
+.sr-supports { font-size: clamp(0.8rem, 0.9vw, 0.95rem); }
+/* Long skill names wrap onto two lines instead of being cut. */
+.sr-name b { white-space: normal !important; text-overflow: clip !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.05; }
+.sr-name { padding: 0 3% !important; }
+/* Small strips: one-line name, no level line, so text stays inside the name plate. */
+@container (max-width: 400px) {
+  .sr-name b { -webkit-line-clamp: 1 !important; font-size: clamp(0.6rem, 2.3cqw, 0.9rem) !important; }
+  .sr-name small { display: none; }
+}
+/* Support names scale with the row too. */
+.skillrow { container-type: inline-size; }
+.sr-supports { font-size: clamp(0.72rem, 2.7cqw, 1rem) !important; }
