@@ -45,6 +45,10 @@ openssh
 podman                       # Quadlets in config/jellyfin and config/media-stack
 qbittorrent-nox
 
+# Gaming
+gamemode                     # gamemoderun in Steam launch options (CPU governor, process priority)
+lib32-gamemode               # 32-bit library for Proton/Steam (needs multilib)
+
 # Tools
 neovim
 git

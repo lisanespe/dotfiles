@@ -208,6 +208,23 @@ install_kwallet_pam() {
     log_success "KWallet auto unlock installed: $target"
 }
 
+# Add the user to the gamemode group (needs sudo).
+# GameMode's polkit rule lets only this group switch the CPU governor;
+# without it gamemoded -t fails with "Governor was not set to performance".
+setup_gamemode_group() {
+    if ! getent group gamemode >/dev/null; then
+        log_warning "gamemode group not found (gamemode not installed?), skipping"
+        return 0
+    fi
+    # Check the group database, not `id`: id shows only this session's groups.
+    if id -nG "$USER" | grep -qw gamemode; then
+        log_info "$USER already in gamemode group"
+        return 0
+    fi
+    sudo usermod -aG gamemode "$USER"
+    log_success "$USER added to gamemode group (active after next login)"
+}
+
 # GTK on Wayland reads gsettings (dconf), not settings.ini, so set both.
 # Theme needs AUR tokyonight-gtk-theme-git; icons and cursor are in packages.txt.
 apply_theme() {
@@ -288,6 +305,9 @@ main() {
 
     # KWallet unlock at login (system-wide PAM, needs sudo)
     install_kwallet_pam
+
+    # GameMode CPU governor switch (polkit allows only the gamemode group)
+    setup_gamemode_group
 
     create_symlink "$DOTFILES_DIR/config/jellyfin/jellyfin.container" \
     "$HOME/.config/containers/systemd/jellyfin.container"
