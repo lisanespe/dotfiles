@@ -132,6 +132,10 @@ window#waybar.empty #window {
     color: @bg;
     background-color: @red;
 }
+/* Stuck busy counter after a GPU reset: dim, not alarming */
+#custom-gpu-usage.stale {
+    color: @comment;
+}
 
 /* Critical temperature flash */
 #custom-cpu-temp.critical,
