@@ -8,3 +8,8 @@ loglevel=3
 # Still show failed and slow units.
 systemd.show_status=auto
 rd.udev.log_level=3
+
+# Unlock amdgpu OverDrive (bit 14, 0x4000) so LACT can undervolt and lower the
+# power limit. Default mask 0xfff7bfff plus OverDrive only; bit 19 (GFX DCS)
+# stays off, as upstream ships it.
+amdgpu.ppfeaturemask=0xfff7ffff
